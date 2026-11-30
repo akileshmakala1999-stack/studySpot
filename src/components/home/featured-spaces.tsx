@@ -31,6 +31,21 @@ interface FeaturedSpacesProps {
   onCloseModal?: () => void;
 }
 
+const POPULAR_STATE_OPTIONS = [
+  { name: "Delhi", label: "Delhi NCR" },
+  { name: "Maharashtra", label: "Maharashtra (Mumbai)" },
+  { name: "Karnataka", label: "Karnataka (Bengaluru)" },
+  { name: "Telangana", label: "Telangana (Hyderabad)" },
+  { name: "Tamil Nadu", label: "Tamil Nadu (Chennai)" },
+  { name: "West Bengal", label: "West Bengal (Kolkata)" },
+  { name: "Goa", label: "Goa (Panaji)" },
+  { name: "Rajasthan", label: "Rajasthan (Jaipur)" },
+  { name: "Kerala", label: "Kerala (Kochi)" },
+  { name: "Uttar Pradesh", label: "Uttar Pradesh" },
+  { name: "Gujarat", label: "Gujarat (Ahmedabad)" },
+  { name: "Chandigarh", label: "Punjab & Chandigarh" },
+];
+
 export function FeaturedSpaces({
   filterCriteria,
   onResetFilter,
@@ -280,36 +295,45 @@ export function FeaturedSpaces({
           </div>
         </div>
 
-        {/* Quick State Pills */}
+        {/* Popular States of India Quick Filters */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
-          <span className="text-[#746F66] font-medium shrink-0 flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-[#C8A07E]" /> Popular States:
+          <span className="text-[#C8A07E] font-semibold shrink-0 flex items-center gap-1.5 py-1">
+            <Sparkles className="w-3.5 h-3.5 text-[#C8A07E]" /> Popular States:
           </span>
-          {availableStates.slice(0, 10).map((st) => {
-            const isSelected = selectedState.toLowerCase() === st.toLowerCase();
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedState("All");
+              setSelectedCity("All");
+            }}
+            className={`px-3 py-1.5 rounded-xl shrink-0 border transition-all cursor-pointer font-medium ${
+              selectedState === "All"
+                ? "bg-[#C8A07E] text-[#0B0F0E] font-bold border-[#C8A07E] shadow-sm shadow-[#C8A07E]/25"
+                : "bg-white/5 text-[#B8B3A8] border-white/10 hover:border-[#C8A07E]/30 hover:text-white"
+            }`}
+          >
+            All States (28+)
+          </button>
+          {POPULAR_STATE_OPTIONS.map((st) => {
+            const isSelected = selectedState.toLowerCase() === st.name.toLowerCase();
             return (
               <button
-                key={st}
+                key={st.name}
                 type="button"
                 onClick={() => {
-                  setSelectedState(st);
+                  setSelectedState(st.name);
                   setSelectedCity("All");
                 }}
-                className={`px-2.5 py-1 rounded-lg shrink-0 border transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl shrink-0 border transition-all cursor-pointer font-medium ${
                   isSelected
-                    ? "bg-[#C8A07E] text-[#0B0F0E] font-semibold border-[#C8A07E]"
+                    ? "bg-[#C8A07E] text-[#0B0F0E] font-bold border-[#C8A07E] shadow-sm shadow-[#C8A07E]/25"
                     : "bg-white/5 text-[#B8B3A8] border-white/10 hover:border-[#C8A07E]/30 hover:text-white"
                 }`}
               >
-                {st === "All" ? "All States (28+)" : st}
+                {st.label}
               </button>
             );
           })}
-          {availableStates.length > 10 && (
-            <span className="text-[11px] text-[#746F66] shrink-0">
-              +{availableStates.length - 10} more in dropdown above
-            </span>
-          )}
         </div>
       </div>
 

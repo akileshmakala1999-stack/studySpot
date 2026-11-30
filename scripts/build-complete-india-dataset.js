@@ -887,6 +887,52 @@ const ADDITIONAL_SPACES = [
 // Combine all spaces
 const ALL_SPACES = [...existingSpaces, ...ADDITIONAL_SPACES];
 
+// Priority weights for popular states in India so flagship hubs appear first
+const STATE_PRIORITY = {
+  "Delhi": 1,
+  "Maharashtra": 2,
+  "Karnataka": 3,
+  "Telangana": 4,
+  "Tamil Nadu": 5,
+  "West Bengal": 6,
+  "Goa": 7,
+  "Rajasthan": 8,
+  "Kerala": 9,
+  "Uttar Pradesh": 10,
+  "Gujarat": 11,
+  "Chandigarh": 12,
+  "Punjab": 13,
+  "Haryana": 14,
+  "Madhya Pradesh": 15,
+  "Uttarakhand": 16,
+  "Andhra Pradesh": 17,
+  "Assam": 18,
+  "Bihar": 19,
+  "Odisha": 20,
+  "Himachal Pradesh": 21,
+  "Jammu & Kashmir": 22,
+  "Jharkhand": 23,
+  "Chhattisgarh": 24,
+  "Puducherry": 25,
+  "Sikkim": 26,
+  "Meghalaya": 27,
+  "Manipur": 28,
+  "Nagaland": 29,
+  "Mizoram": 30,
+  "Tripura": 31,
+  "Arunachal Pradesh": 32,
+};
+
+// Sort so popular states and top-rated featured study spaces appear first
+ALL_SPACES.sort((a, b) => {
+  const pA = STATE_PRIORITY[a.state] || 99;
+  const pB = STATE_PRIORITY[b.state] || 99;
+  if (pA !== pB) return pA - pB;
+  if (a.featured && !b.featured) return -1;
+  if (!a.featured && b.featured) return 1;
+  return (b.rating || 0) - (a.rating || 0);
+});
+
 console.log(`Total spaces assembled: ${ALL_SPACES.length}`);
 
 // Generate TypeScript file content for src/lib/sample-data.ts

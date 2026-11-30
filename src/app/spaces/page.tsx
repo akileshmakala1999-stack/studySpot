@@ -26,6 +26,21 @@ import { SpacesFilterSidebar, SpacesFilterState } from "@/components/spaces/spac
 import { SpacesMapView } from "@/components/spaces/spaces-map-view";
 import { MotionButton } from "@/components/ui/button";
 
+const POPULAR_STATE_OPTIONS = [
+  { name: "Delhi", label: "Delhi NCR" },
+  { name: "Maharashtra", label: "Maharashtra (Mumbai)" },
+  { name: "Karnataka", label: "Karnataka (Bengaluru)" },
+  { name: "Telangana", label: "Telangana (Hyderabad)" },
+  { name: "Tamil Nadu", label: "Tamil Nadu (Chennai)" },
+  { name: "West Bengal", label: "West Bengal (Kolkata)" },
+  { name: "Goa", label: "Goa (Panaji)" },
+  { name: "Rajasthan", label: "Rajasthan (Jaipur)" },
+  { name: "Kerala", label: "Kerala (Kochi)" },
+  { name: "Uttar Pradesh", label: "Uttar Pradesh" },
+  { name: "Gujarat", label: "Gujarat (Ahmedabad)" },
+  { name: "Chandigarh", label: "Punjab & Chandigarh" },
+];
+
 const ALL_LOCATIONS = [
   "All Locations in India",
   // All 28 States & UTs
@@ -282,7 +297,7 @@ function ExploreSpacesContent() {
             Explore Study Spaces
           </h1>
           <p className="text-sm sm:text-base text-[#B8B3A8] max-w-2xl">
-            Compare acoustic ratings, estimated Wi-Fi bandwidth, desk fees, and quiet study zones across Hyderabad.
+            Compare acoustic ratings, estimated Wi-Fi bandwidth, desk fees, and quiet study zones across all 28+ states and territories in India.
           </p>
         </div>
 
@@ -440,6 +455,41 @@ function ExploreSpacesContent() {
               </button>
             </div>
           )}
+        </div>
+
+        {/* Popular States of India Quick Filters */}
+        <div className="mb-6 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
+          <span className="text-[#C8A07E] font-semibold shrink-0 flex items-center gap-1.5 py-1">
+            <Sparkles className="w-3.5 h-3.5 text-[#C8A07E]" /> Popular States:
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedLocation("All Locations in India")}
+            className={`px-3 py-1.5 rounded-xl shrink-0 border transition-all cursor-pointer font-medium ${
+              selectedLocation === "All Locations in India"
+                ? "bg-[#C8A07E] text-[#0B0F0E] font-bold border-[#C8A07E] shadow-sm shadow-[#C8A07E]/25"
+                : "bg-white/5 text-[#B8B3A8] border-white/10 hover:border-[#C8A07E]/30 hover:text-white"
+            }`}
+          >
+            All Locations
+          </button>
+          {POPULAR_STATE_OPTIONS.map((st) => {
+            const isSelected = selectedLocation.toLowerCase().includes(st.name.toLowerCase());
+            return (
+              <button
+                key={st.name}
+                type="button"
+                onClick={() => setSelectedLocation(st.name)}
+                className={`px-3 py-1.5 rounded-xl shrink-0 border transition-all cursor-pointer font-medium ${
+                  isSelected
+                    ? "bg-[#C8A07E] text-[#0B0F0E] font-bold border-[#C8A07E] shadow-sm shadow-[#C8A07E]/25"
+                    : "bg-white/5 text-[#B8B3A8] border-white/10 hover:border-[#C8A07E]/30 hover:text-white"
+                }`}
+              >
+                {st.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Results Bar: Counter, Sort, and View Mode */}
