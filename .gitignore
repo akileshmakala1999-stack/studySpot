@@ -13,16 +13,14 @@
 # testing
 /coverage
 
-# next.js
+# next.js & production builds
 /.next/
 /out/
-
-# production
 /build
+/dist
 
 # misc
 .DS_Store
-*.pem
 
 # debug
 npm-debug.log*
@@ -30,8 +28,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env and sensitive credentials (strict exclusion)
+.env
+.env.*
+*.pem
+*.key
 
 # vercel
 .vercel
@@ -39,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# QA evidence archives, binary PDFs & scratch scripts (kept locally intact; attach to GitHub release)
+StudySpot_Manual_QA_Evidence/
+StudySpot_Final_Audit/
+*.zip
+*.pdf
+scratch/
