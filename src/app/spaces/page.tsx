@@ -27,16 +27,66 @@ import { SpacesMapView } from "@/components/spaces/spaces-map-view";
 import { MotionButton } from "@/components/ui/button";
 
 const ALL_LOCATIONS = [
-  "All Cities in India",
-  "New Delhi",
-  "Mumbai",
-  "Bengaluru",
-  "Kolkata",
-  "Chennai",
-  "Hyderabad",
-  "Pune",
+  "All Locations in India",
+  // All 28 States & UTs
+  "Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chandigarh",
+  "Chhattisgarh",
+  "Delhi",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jammu & Kashmir",
+  "Jharkhand",
+  "Karnataka",
+  "Kerala",
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Puducherry",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
+  "Tamil Nadu",
+  "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal",
+  // Key Hub Cities
   "Ahmedabad",
-  "Panaji (Goa)",
+  "Amritsar",
+  "Bengaluru",
+  "Bhopal",
+  "Bhubaneswar",
+  "Chennai",
+  "Dehradun",
+  "Gurugram",
+  "Guwahati",
+  "Hyderabad",
+  "Jaipur",
+  "Kochi",
+  "Kolkata",
+  "Lucknow",
+  "Mumbai",
+  "New Delhi",
+  "Panaji",
+  "Patna",
+  "Pune",
+  "Raipur",
+  "Ranchi",
+  "Shimla",
+  "Srinagar",
+  "Thiruvananthapuram",
+  "Visakhapatnam",
 ];
 
 type SortOption = "highest-rated" | "price-low" | "price-high" | "capacity-high" | "quietest";
@@ -56,7 +106,7 @@ function ExploreSpacesContent() {
 
   // Search and Location
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
-  const [selectedLocation, setSelectedLocation] = useState(searchParams.get("location") || "All Cities in India");
+  const [selectedLocation, setSelectedLocation] = useState(searchParams.get("location") || "All Locations in India");
   const [sortOption, setSortOption] = useState<SortOption>((searchParams.get("sort") as SortOption) || "highest-rated");
   const [viewMode, setViewMode] = useState<ViewMode>((searchParams.get("view") as ViewMode) || "grid");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -107,7 +157,7 @@ function ExploreSpacesContent() {
   // Handle Clear All Filters
   const handleClearAll = () => {
     setSearchQuery("");
-    setSelectedLocation("All Cities in India");
+    setSelectedLocation("All Locations in India");
     setFilters({
       categories: [],
       noiseLevels: [],
@@ -141,6 +191,7 @@ function ExploreSpacesContent() {
     // 2. Location selection (City or State in India)
     if (
       selectedLocation &&
+      selectedLocation !== "All Locations in India" &&
       selectedLocation !== "All Cities in India" &&
       selectedLocation !== "All Neighborhoods"
     ) {

@@ -11,7 +11,8 @@ import {
   CalendarCheck,
   MapPin,
   ExternalLink,
-  Compass
+  Compass,
+  ChevronDown
 } from "lucide-react";
 import { SAMPLE_STUDY_SPACES } from "@/lib/sample-data";
 import { MotionButton } from "@/components/ui/button";
@@ -43,6 +44,7 @@ export function FeaturedSpaces({
   } = useApp();
 
   const [internalModalId, setInternalModalId] = useState<string | null>(null);
+  const [selectedState, setSelectedState] = useState<string>("All");
   const [selectedCity, setSelectedCity] = useState<string>("All");
 
   const activeModalId =
@@ -68,12 +70,13 @@ export function FeaturedSpaces({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeModalId]);
 
-  // Reset selected city if active category changes
+  // Reset filters if active category changes
   useEffect(() => {
+    setSelectedState("All");
     setSelectedCity("All");
   }, [activeCategoryFilter]);
 
-  // Combined filter: both search criteria, global category filter and city filter
+  // Combined filter: search criteria, category filter, state filter, and city filter
   const filteredSpaces = useMemo(() => {
     return SAMPLE_STUDY_SPACES.filter((space) => {
       // Global Category Filter from CategoryGrid
@@ -81,7 +84,12 @@ export function FeaturedSpaces({
         return false;
       }
 
-      // City Filter Chip
+      // State Filter
+      if (selectedState !== "All" && space.state?.toLowerCase() !== selectedState.toLowerCase()) {
+        return false;
+      }
+
+      // City Filter
       if (selectedCity !== "All" && space.city.toLowerCase() !== selectedCity.toLowerCase()) {
         return false;
       }
@@ -112,25 +120,41 @@ export function FeaturedSpaces({
 
       return true;
     });
-  }, [activeCategoryFilter, selectedCity, filterCriteria]);
+  }, [activeCategoryFilter, selectedState, selectedCity, filterCriteria]);
 
-  // Available cities for currently filtered category
-  const availableCities = useMemo(() => {
+  // Available states for currently filtered category
+  const availableStates = useMemo(() => {
     const categoryPool = activeCategoryFilter
       ? SAMPLE_STUDY_SPACES.filter((s) => s.category === activeCategoryFilter)
       : SAMPLE_STUDY_SPACES;
-    const citySet = new Set<string>();
-    categoryPool.forEach((s) => citySet.add(s.city));
-    return ["All", ...Array.from(citySet)];
+    const stateSet = new Set<string>();
+    categoryPool.forEach((s) => {
+      if (s.state) stateSet.add(s.state);
+    });
+    return ["All", ...Array.from(stateSet).sort()];
   }, [activeCategoryFilter]);
+
+  // Available cities for currently filtered category and selected state
+  const availableCities = useMemo(() => {
+    let pool = activeCategoryFilter
+      ? SAMPLE_STUDY_SPACES.filter((s) => s.category === activeCategoryFilter)
+      : SAMPLE_STUDY_SPACES;
+    if (selectedState !== "All") {
+      pool = pool.filter((s) => s.state?.toLowerCase() === selectedState.toLowerCase());
+    }
+    const citySet = new Set<string>();
+    pool.forEach((s) => citySet.add(s.city));
+    return ["All", ...Array.from(citySet).sort()];
+  }, [activeCategoryFilter, selectedState]);
 
   const handleClearAllFilters = () => {
     setActiveCategoryFilter(null);
+    setSelectedState("All");
     setSelectedCity("All");
     if (onResetFilter) onResetFilter();
   };
 
-  const hasAnyFilter = !!filterCriteria || !!activeCategoryFilter || selectedCity !== "All";
+  const hasAnyFilter = !!filterCriteria || !!activeCategoryFilter || selectedState !== "All" || selectedCity !== "All";
   const activeSpace = SAMPLE_STUDY_SPACES.find((s) => s.id === activeModalId);
 
   // Determine section heading
@@ -199,31 +223,95 @@ export function FeaturedSpaces({
         </div>
       </div>
 
-      {/* City Filter Chips when Category or Filter is active */}
-      {availableCities.length > 2 && (
-        <div className="mb-8 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-          <span className="text-xs text-[#746F66] font-semibold uppercase tracking-wider shrink-0 flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-[#C8A07E]" /> Filter by City:
+      {/* Pan-India State & City Filter Toolbar */}
+      <div className="mb-8 p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/5">
+          <div className="flex items-center gap-2">
+            <Compass className="w-4 h-4 text-[#C8A07E]" />
+            <span className="text-xs font-semibold text-white tracking-wide uppercase">
+              Pan-India State & City Explorer ({availableStates.length - 1} States / UTs Available)
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* State Select Dropdown */}
+            <div className="relative">
+              <select
+                aria-label="Filter by State"
+                value={selectedState}
+                onChange={(e) => {
+                  setSelectedState(e.target.value);
+                  setSelectedCity("All");
+                }}
+                className="text-xs bg-[#161D1A] text-white border border-[#C8A07E]/40 rounded-xl px-3 py-1.5 pr-8 appearance-none focus:outline-none focus:border-[#C8A07E] cursor-pointer"
+              >
+                <option value="All">All 28+ States & UTs</option>
+                {availableStates.filter((s) => s !== "All").map((state) => (
+                  <option key={state} value={state}>
+                    {state}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-[#C8A07E]">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
+
+            {/* City Select Dropdown */}
+            <div className="relative">
+              <select
+                aria-label="Filter by City"
+                value={selectedCity}
+                onChange={(e) => setSelectedCity(e.target.value)}
+                className="text-xs bg-[#161D1A] text-white border border-white/20 rounded-xl px-3 py-1.5 pr-8 appearance-none focus:outline-none focus:border-[#C8A07E] cursor-pointer"
+              >
+                <option value="All">
+                  {selectedState === "All" ? `All Cities (${availableCities.length - 1})` : `All Cities in ${selectedState}`}
+                </option>
+                {availableCities.filter((c) => c !== "All").map((city) => (
+                  <option key={city} value={city}>
+                    {city}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-[#B8B3A8]">
+                <ChevronDown className="w-3.5 h-3.5" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick State Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
+          <span className="text-[#746F66] font-medium shrink-0 flex items-center gap-1">
+            <MapPin className="w-3 h-3 text-[#C8A07E]" /> Popular States:
           </span>
-          {availableCities.map((city) => {
-            const isCitySelected = selectedCity.toLowerCase() === city.toLowerCase();
+          {availableStates.slice(0, 10).map((st) => {
+            const isSelected = selectedState.toLowerCase() === st.toLowerCase();
             return (
               <button
-                key={city}
+                key={st}
                 type="button"
-                onClick={() => setSelectedCity(city)}
-                className={`text-xs px-3 py-1.5 rounded-xl font-medium border transition-all shrink-0 cursor-pointer ${
-                  isCitySelected
-                    ? "bg-[#C8A07E] text-[#0B0F0E] border-[#C8A07E] font-semibold shadow-md shadow-[#C8A07E]/20"
-                    : "bg-white/5 text-[#B8B3A8] border-white/10 hover:border-[#C8A07E]/40 hover:text-white"
+                onClick={() => {
+                  setSelectedState(st);
+                  setSelectedCity("All");
+                }}
+                className={`px-2.5 py-1 rounded-lg shrink-0 border transition-all cursor-pointer ${
+                  isSelected
+                    ? "bg-[#C8A07E] text-[#0B0F0E] font-semibold border-[#C8A07E]"
+                    : "bg-white/5 text-[#B8B3A8] border-white/10 hover:border-[#C8A07E]/30 hover:text-white"
                 }`}
               >
-                {city === "All" ? `All Cities (${availableCities.length - 1})` : city}
+                {st === "All" ? "All States (28+)" : st}
               </button>
             );
           })}
+          {availableStates.length > 10 && (
+            <span className="text-[11px] text-[#746F66] shrink-0">
+              +{availableStates.length - 10} more in dropdown above
+            </span>
+          )}
         </div>
-      )}
+      </div>
 
       {/* Cards Grid or Empty Filter Result */}
       {filteredSpaces.length > 0 ? (
