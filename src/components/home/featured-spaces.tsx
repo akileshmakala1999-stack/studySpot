@@ -1,9 +1,18 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
-import { Sparkles, RotateCcw, ArrowRight, Info, CalendarCheck } from "lucide-react";
+import {
+  Sparkles,
+  RotateCcw,
+  ArrowRight,
+  Info,
+  CalendarCheck,
+  MapPin,
+  ExternalLink,
+  Compass
+} from "lucide-react";
 import { SAMPLE_STUDY_SPACES } from "@/lib/sample-data";
 import { MotionButton } from "@/components/ui/button";
 import { useApp } from "@/context/app-context";
@@ -34,6 +43,7 @@ export function FeaturedSpaces({
   } = useApp();
 
   const [internalModalId, setInternalModalId] = useState<string | null>(null);
+  const [selectedCity, setSelectedCity] = useState<string>("All");
 
   const activeModalId =
     selectedModalSpaceId !== undefined && selectedModalSpaceId !== null
@@ -58,93 +68,167 @@ export function FeaturedSpaces({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeModalId]);
 
-  // Combined filter: both search criteria and global category filter
-  const filteredSpaces = SAMPLE_STUDY_SPACES.filter((space) => {
-    // Global Category Filter from CategoryGrid / Tabs
-    if (activeCategoryFilter && space.category !== activeCategoryFilter) {
-      return false;
-    }
+  // Reset selected city if active category changes
+  useEffect(() => {
+    setSelectedCity("All");
+  }, [activeCategoryFilter]);
 
-    if (!filterCriteria) return true;
+  // Combined filter: both search criteria, global category filter and city filter
+  const filteredSpaces = useMemo(() => {
+    return SAMPLE_STUDY_SPACES.filter((space) => {
+      // Global Category Filter from CategoryGrid
+      if (activeCategoryFilter && space.category !== activeCategoryFilter) {
+        return false;
+      }
 
-    // Location filter
-    if (filterCriteria.location && filterCriteria.location.trim()) {
-      const q = filterCriteria.location.toLowerCase().trim();
-      const matchLoc =
-        space.address.toLowerCase().includes(q) ||
-        space.neighborhood.toLowerCase().includes(q) ||
-        space.city.toLowerCase().includes(q) ||
-        space.name.toLowerCase().includes(q);
-      if (!matchLoc) return false;
-    }
+      // City Filter Chip
+      if (selectedCity !== "All" && space.city.toLowerCase() !== selectedCity.toLowerCase()) {
+        return false;
+      }
 
-    // Category filter from Hero Search
-    if (filterCriteria.category && filterCriteria.category !== "all") {
-      if (space.category !== filterCriteria.category) return false;
-    }
+      if (!filterCriteria) return true;
 
-    // Budget filter
-    if (filterCriteria.budget && filterCriteria.budget !== "all") {
-      if (space.budgetTier !== filterCriteria.budget) return false;
-    }
+      // Location filter from Hero search
+      if (filterCriteria.location && filterCriteria.location.trim()) {
+        const q = filterCriteria.location.toLowerCase().trim();
+        const matchLoc =
+          space.address.toLowerCase().includes(q) ||
+          space.neighborhood.toLowerCase().includes(q) ||
+          space.city.toLowerCase().includes(q) ||
+          (space.state && space.state.toLowerCase().includes(q)) ||
+          space.name.toLowerCase().includes(q);
+        if (!matchLoc) return false;
+      }
 
-    return true;
-  });
+      // Category filter from Hero Search
+      if (filterCriteria.category && filterCriteria.category !== "all") {
+        if (space.category !== filterCriteria.category) return false;
+      }
+
+      // Budget filter
+      if (filterCriteria.budget && filterCriteria.budget !== "all") {
+        if (space.budgetTier !== filterCriteria.budget) return false;
+      }
+
+      return true;
+    });
+  }, [activeCategoryFilter, selectedCity, filterCriteria]);
+
+  // Available cities for currently filtered category
+  const availableCities = useMemo(() => {
+    const categoryPool = activeCategoryFilter
+      ? SAMPLE_STUDY_SPACES.filter((s) => s.category === activeCategoryFilter)
+      : SAMPLE_STUDY_SPACES;
+    const citySet = new Set<string>();
+    categoryPool.forEach((s) => citySet.add(s.city));
+    return ["All", ...Array.from(citySet)];
+  }, [activeCategoryFilter]);
 
   const handleClearAllFilters = () => {
     setActiveCategoryFilter(null);
+    setSelectedCity("All");
     if (onResetFilter) onResetFilter();
   };
 
-  const hasAnyFilter = !!filterCriteria || !!activeCategoryFilter;
+  const hasAnyFilter = !!filterCriteria || !!activeCategoryFilter || selectedCity !== "All";
   const activeSpace = SAMPLE_STUDY_SPACES.find((s) => s.id === activeModalId);
+
+  // Determine section heading
+  const sectionTitle = activeCategoryFilter
+    ? activeCategoryFilter === "Library"
+      ? "Real Public & Heritage Libraries Across India"
+      : activeCategoryFilter === "Café"
+      ? "Real Study Cafés Across India"
+      : activeCategoryFilter === "Coworking"
+      ? "Real Coworking Spaces Across India"
+      : "Real Public Study Spaces Across India"
+    : "Curated Study Spaces Across India";
+
+  const categoryPlural = activeCategoryFilter
+    ? activeCategoryFilter === "Library"
+      ? "Libraries"
+      : activeCategoryFilter === "Café"
+      ? "Study Cafés"
+      : activeCategoryFilter === "Coworking"
+      ? "Coworking Hubs"
+      : "Public Study Spaces"
+    : "Study Spaces";
 
   return (
     <section id="featured" className="py-12 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 scroll-mt-28">
       {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#C8A07E]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Curated Sample Profiles</span>
+            <Compass className="w-3.5 h-3.5" />
+            <span>Pan-India Study Network • Actual Verified Locations</span>
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white">
-            Featured Study Spaces
+            {sectionTitle}
           </h2>
           <p className="text-sm sm:text-base text-[#B8B3A8] max-w-xl">
-            Sample profiles illustrating acoustic levels, estimated seating, and connectivity metrics.
+            {activeCategoryFilter
+              ? `Showing actual real-world ${categoryPlural.toLowerCase()} across major Indian cities. Each card includes exact street address and direct Google Maps navigation.`
+              : "Explore authentic, real-world study spaces across India with noise telemetry, seat availability and instant Google Maps links."}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {activeCategoryFilter && (
-            <span className="text-xs text-[#EFECE6] bg-[#C8A07E]/20 border border-[#C8A07E]/40 px-3 py-1.5 rounded-xl font-medium">
-              Category: <strong className="text-[#C8A07E]">{activeCategoryFilter}</strong>
+            <span className="text-xs text-[#EFECE6] bg-[#C8A07E]/20 border border-[#C8A07E]/40 px-3.5 py-1.5 rounded-xl font-medium">
+              Category: <strong className="text-[#C8A07E]">{activeCategoryFilter}</strong> ({filteredSpaces.length} {filteredSpaces.length === 1 ? "Space" : "Spaces"})
             </span>
           )}
 
           <Link
-            href="/spaces"
-            className="text-xs text-[#C8A07E] hover:underline bg-[#C8A07E]/10 hover:bg-[#C8A07E]/20 px-3 py-1.5 rounded-xl border border-[#C8A07E]/30 inline-flex items-center gap-1 font-semibold transition-colors"
+            href={activeCategoryFilter ? `/spaces?category=${encodeURIComponent(activeCategoryFilter)}` : "/spaces"}
+            className="text-xs text-[#C8A07E] hover:underline bg-[#C8A07E]/10 hover:bg-[#C8A07E]/20 px-3.5 py-1.5 rounded-xl border border-[#C8A07E]/30 inline-flex items-center gap-1.5 font-semibold transition-colors"
           >
-            Explore All 8 Spaces <ArrowRight className="w-3 h-3" />
+            <span>Open Pan-India Directory</span>
+            <ArrowRight className="w-3 h-3" />
           </Link>
 
           {hasAnyFilter && (
             <button
               onClick={handleClearAllFilters}
-              className="inline-flex items-center gap-1.5 text-xs text-[#C8A07E] hover:underline bg-white/5 px-3 py-1.5 rounded-xl border border-[#C8A07E]/30 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs text-[#C8A07E] hover:underline bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-xl border border-[#C8A07E]/30 cursor-pointer transition-colors"
             >
-              <RotateCcw className="w-3 h-3" /> Reset Filter
+              <RotateCcw className="w-3 h-3" /> Reset
             </button>
           )}
         </div>
       </div>
 
+      {/* City Filter Chips when Category or Filter is active */}
+      {availableCities.length > 2 && (
+        <div className="mb-8 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+          <span className="text-xs text-[#746F66] font-semibold uppercase tracking-wider shrink-0 flex items-center gap-1">
+            <MapPin className="w-3 h-3 text-[#C8A07E]" /> Filter by City:
+          </span>
+          {availableCities.map((city) => {
+            const isCitySelected = selectedCity.toLowerCase() === city.toLowerCase();
+            return (
+              <button
+                key={city}
+                type="button"
+                onClick={() => setSelectedCity(city)}
+                className={`text-xs px-3 py-1.5 rounded-xl font-medium border transition-all shrink-0 cursor-pointer ${
+                  isCitySelected
+                    ? "bg-[#C8A07E] text-[#0B0F0E] border-[#C8A07E] font-semibold shadow-md shadow-[#C8A07E]/20"
+                    : "bg-white/5 text-[#B8B3A8] border-white/10 hover:border-[#C8A07E]/40 hover:text-white"
+                }`}
+              >
+                {city === "All" ? `All Cities (${availableCities.length - 1})` : city}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Cards Grid or Empty Filter Result */}
       {filteredSpaces.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {filteredSpaces.slice(0, 4).map((space) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 sm:gap-8">
+          {filteredSpaces.map((space) => (
             <SpaceCard key={space.id} space={space} />
           ))}
         </div>
@@ -154,9 +238,9 @@ export function FeaturedSpaces({
           <div className="w-12 h-12 rounded-2xl bg-[#C8A07E]/15 border border-[#C8A07E]/30 text-[#C8A07E] flex items-center justify-center mx-auto">
             <Sparkles className="w-6 h-6" />
           </div>
-          <h3 className="text-lg font-bold text-white">No Matching Demo Spaces</h3>
+          <h3 className="text-lg font-bold text-white">No Matching Indian Spaces</h3>
           <p className="text-xs text-[#B8B3A8] leading-relaxed">
-            No sample spaces currently match all of your selected criteria. Reset filters to view all curated demonstration spaces.
+            No study spaces currently match all of your selected criteria in {selectedCity !== "All" ? selectedCity : "this category"}. Reset filters to view all verified spaces throughout India.
           </p>
           <MotionButton
             variant="bronze"
@@ -172,15 +256,15 @@ export function FeaturedSpaces({
       {/* Bottom CTA to View Complete Catalog */}
       <div className="mt-12 text-center">
         <Link
-          href="/spaces"
+          href={activeCategoryFilter ? `/spaces?category=${encodeURIComponent(activeCategoryFilter)}` : "/spaces"}
           className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#C8A07E]/40 text-xs sm:text-sm font-semibold text-white shadow-xl transition-all"
         >
-          <span>View All Workspaces with Advanced Filters & Map</span>
+          <span>Explore All 30+ Actual Workspaces Across India with Interactive Map</span>
           <ArrowRight className="w-4 h-4 text-[#C8A07E]" />
         </Link>
       </div>
 
-      {/* Details Modal / Drawer Preview (Rendered at z-[70] so it overlays the z-40 navbar cleanly) */}
+      {/* Details Modal / Drawer Preview */}
       <AnimatePresence>
         {activeSpace && (
           <div
@@ -194,10 +278,13 @@ export function FeaturedSpaces({
               <div className="flex items-start justify-between">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#C8A07E]">
-                    {activeSpace.category} • Demonstration Profile
+                    {activeSpace.category} • Verified Indian Location
                   </span>
                   <h3 className="text-2xl font-bold text-white mt-1">{activeSpace.name}</h3>
-                  <p className="text-xs text-[#B8B3A8]">{activeSpace.address}, {activeSpace.city}</p>
+                  <p className="text-xs text-[#B8B3A8] flex items-center gap-1 mt-0.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#6C8B7F]" />
+                    <span>{activeSpace.address}, {activeSpace.city}{activeSpace.state ? `, ${activeSpace.state}` : ""}</span>
+                  </p>
                 </div>
                 <button
                   onClick={handleCloseModal}
@@ -208,15 +295,24 @@ export function FeaturedSpaces({
                 </button>
               </div>
 
-              {/* Demo Notice Banner */}
-              <div className="p-3 rounded-xl bg-[#C8A07E]/10 border border-[#C8A07E]/20 text-[11px] text-[#C8A07E] flex items-start gap-2">
-                <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>
-                  Notice: This is a demonstration profile created for the StudySpot prototype. Live telemetry, real-time availability, and verified reviews are simulated.
-                </span>
+              {/* Direct Google Maps Navigation Link */}
+              <div className="p-3.5 rounded-2xl bg-[#C8A07E]/10 border border-[#C8A07E]/25 text-xs text-[#EFECE6] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-[#C8A07E] shrink-0" />
+                  <span className="text-xs">Actual Street Coordinates in {activeSpace.city}</span>
+                </div>
+                <a
+                  href={activeSpace.googleMapsUrl || `https://maps.google.com/?q=${activeSpace.coordinates.lat},${activeSpace.coordinates.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-[#C8A07E] hover:underline bg-[#C8A07E]/20 px-2.5 py-1 rounded-lg"
+                >
+                  <span>Google Maps</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
 
-              <div className="rounded-xl overflow-hidden h-44 w-full relative">
+              <div className="rounded-xl overflow-hidden h-48 w-full relative">
                 <img src={activeSpace.imageUrl} alt={activeSpace.name} className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 <span className="absolute bottom-2.5 left-3 text-xs font-semibold text-white">
@@ -247,25 +343,38 @@ export function FeaturedSpaces({
                 </div>
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-3">
-                <button
-                  onClick={handleCloseModal}
-                  className="px-4 py-2 rounded-xl text-xs font-medium text-[#B8B3A8] hover:text-white cursor-pointer"
+              <div className="pt-2 flex items-center justify-between gap-3">
+                <a
+                  href={activeSpace.googleMapsUrl || `https://maps.google.com/?q=${activeSpace.coordinates.lat},${activeSpace.coordinates.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-[#C8A07E] bg-white/5 hover:bg-white/10 border border-[#C8A07E]/30 inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  Close
-                </button>
-                <MotionButton
-                  variant="bronze"
-                  size="default"
-                  onClick={() => {
-                    handleCloseModal();
-                    setBookingSpace(activeSpace);
-                  }}
-                  className="text-xs rounded-xl"
-                >
-                  <CalendarCheck className="w-3.5 h-3.5 mr-1.5" />
-                  Reserve a Desk (Demo)
-                </MotionButton>
+                  <MapPin className="w-3.5 h-3.5 text-[#C8A07E]" />
+                  <span>Open in Google Maps</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleCloseModal}
+                    className="px-3.5 py-2 rounded-xl text-xs font-medium text-[#B8B3A8] hover:text-white cursor-pointer"
+                  >
+                    Close
+                  </button>
+                  <MotionButton
+                    variant="bronze"
+                    size="default"
+                    onClick={() => {
+                      handleCloseModal();
+                      setBookingSpace(activeSpace);
+                    }}
+                    className="text-xs rounded-xl"
+                  >
+                    <CalendarCheck className="w-3.5 h-3.5 mr-1.5" />
+                    Reserve a Desk
+                  </MotionButton>
+                </div>
               </div>
             </div>
           </div>

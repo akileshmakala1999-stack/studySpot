@@ -127,7 +127,7 @@ export function Hero({ onSearchFilter, activeFilterSummary, onResetFilters }: He
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Search areas (e.g. Banjara Hills)..."
+                    placeholder="Search Indian cities, landmarks or areas (e.g. Connaught Place, Bandra, Koramangala)..."
                     className="glass-input w-full h-12 rounded-xl pl-10 pr-4 text-xs sm:text-sm placeholder:text-[#746F66] text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C8A07E]"
                   />
                 </div>
@@ -216,12 +216,13 @@ export function Hero({ onSearchFilter, activeFilterSummary, onResetFilters }: He
 
         {/* Quick Location Suggestion Tags */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-[#B8B3A8]">
-          <span className="text-[#746F66]">Sample Neighborhoods:</span>
-          {["Banjara Hills", "Jubilee Hills", "Old City", "Madhapur"].map((loc) => (
+          <span className="text-[#746F66]">Popular Hubs in India:</span>
+          {["New Delhi", "Mumbai", "Bengaluru", "Kolkata", "Chennai", "Hyderabad", "Pune"].map((loc) => (
             <button
               key={loc}
+              type="button"
               onClick={() => handleTagClick(loc)}
-              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white border border-white/5 transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#C8A07E]/20 hover:text-white border border-white/5 hover:border-[#C8A07E]/40 transition-colors cursor-pointer"
             >
               {loc}
             </button>

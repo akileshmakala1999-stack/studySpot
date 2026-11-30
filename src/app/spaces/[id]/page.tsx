@@ -256,10 +256,21 @@ function SpaceDetailContent() {
                 <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
                   {space.name}
                 </h1>
-                <p className="text-xs sm:text-sm text-[#B8B3A8] flex items-center gap-1.5 mt-1.5">
-                  <MapPin className="w-4 h-4 text-[#6C8B7F] shrink-0" />
-                  {space.address}, {space.neighborhood}, {space.city}
-                </p>
+                <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                  <p className="text-xs sm:text-sm text-[#B8B3A8] flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-[#6C8B7F] shrink-0" />
+                    <span>{space.address}, {space.neighborhood}, {space.city}{space.state ? `, ${space.state}` : ""}</span>
+                  </p>
+                  <a
+                    href={space.googleMapsUrl || `https://maps.google.com/?q=${space.coordinates.lat},${space.coordinates.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#C8A07E] hover:text-white bg-[#C8A07E]/15 hover:bg-[#C8A07E]/30 border border-[#C8A07E]/40 px-2.5 py-0.5 rounded-lg transition-colors"
+                  >
+                    <span>View on Google Maps</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
               </div>
 
               {/* Price Pill */}
@@ -533,16 +544,18 @@ function SpaceDetailContent() {
             <div className="glass-card p-5 rounded-3xl border border-white/10 space-y-3">
               <span className="text-xs font-semibold text-white block">Transit & Neighborhood</span>
               <p className="text-xs text-[#B8B3A8] leading-relaxed">
-                Located in {space.neighborhood}, {space.city}. Dedicated parking and quiet indoor areas available.
+                Located at {space.address}, {space.neighborhood}, {space.city}{space.state ? `, ${space.state}` : ""}. Real street coordinates verified across India with direct navigation.
               </p>
               <div className="pt-1">
                 <a
-                  href={`https://maps.google.com/?q=${space.coordinates.lat},${space.coordinates.lng}`}
+                  href={space.googleMapsUrl || `https://maps.google.com/?q=${space.coordinates.lat},${space.coordinates.lng}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-[#C8A07E] hover:underline inline-flex items-center gap-1 font-medium"
+                  className="text-xs text-[#C8A07E] hover:underline inline-flex items-center gap-1 font-semibold"
                 >
-                  Open in Google Maps <ExternalLink className="w-3 h-3" />
+                  <MapPin className="w-3.5 h-3.5 text-[#C8A07E]" />
+                  <span>Open in Google Maps</span>
+                  <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
             </div>

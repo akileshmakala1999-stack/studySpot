@@ -12,6 +12,8 @@ export interface StudySpace {
   address: string;
   neighborhood: string;
   city: string;
+  state?: string;
+  googleMapsUrl?: string;
   coordinates: {
     lat: number;
     lng: number;

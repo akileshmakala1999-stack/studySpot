@@ -16,7 +16,8 @@ import {
   Coffee,
   Car,
   Lock,
-  Wind
+  Wind,
+  ExternalLink
 } from "lucide-react";
 import { StudySpace } from "@/types";
 import { Badge } from "@/components/ui/badge";
@@ -130,10 +131,23 @@ export function SpaceCard({
               <Link href={`/spaces/${space.id}`} className="group-hover:text-[#C8A07E] transition-colors">
                 <h3 className="text-lg font-bold text-white line-clamp-1">{space.name}</h3>
               </Link>
-              <p className="flex items-center gap-1.5 text-xs text-[#B8B3A8] mt-1">
-                <MapPin className="w-3.5 h-3.5 text-[#6C8B7F] shrink-0" />
-                <span className="truncate">{space.neighborhood}, {space.city}</span>
-              </p>
+              <div className="flex items-center justify-between gap-1.5 mt-1">
+                <p className="flex items-center gap-1.5 text-xs text-[#B8B3A8] truncate">
+                  <MapPin className="w-3.5 h-3.5 text-[#6C8B7F] shrink-0" />
+                  <span className="truncate">{space.neighborhood}, {space.city}{space.state ? `, ${space.state}` : ""}</span>
+                </p>
+                <a
+                  href={space.googleMapsUrl || `https://maps.google.com/?q=${space.coordinates.lat},${space.coordinates.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#C8A07E] hover:text-[#D8B494] bg-[#C8A07E]/10 hover:bg-[#C8A07E]/25 border border-[#C8A07E]/30 px-2 py-0.5 rounded-md transition-colors shrink-0"
+                  title={`Open ${space.name} on Google Maps`}
+                >
+                  <span>Google Maps</span>
+                  <ExternalLink className="w-2.5 h-2.5 opacity-80" />
+                </a>
+              </div>
             </div>
 
             {/* Rating pill */}
@@ -185,6 +199,18 @@ export function SpaceCard({
 
           {/* Action Buttons: View Details & Reserve */}
           <div className="flex items-center gap-2 pt-1">
+            <a
+              href={space.googleMapsUrl || `https://maps.google.com/?q=${space.coordinates.lat},${space.coordinates.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#C8A07E]/40 text-xs font-medium text-[#C8A07E] flex items-center justify-center gap-1 transition-colors text-center"
+              title="Open in Google Maps"
+            >
+              <MapPin className="w-3 h-3 text-[#C8A07E]" />
+              <span>Maps</span>
+            </a>
+
             <Link
               href={`/spaces/${space.id}`}
               className="flex-1 py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#C8A07E]/40 text-xs font-medium text-white flex items-center justify-center gap-1 transition-colors text-center"

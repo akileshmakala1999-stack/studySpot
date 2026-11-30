@@ -27,13 +27,16 @@ import { SpacesMapView } from "@/components/spaces/spaces-map-view";
 import { MotionButton } from "@/components/ui/button";
 
 const ALL_LOCATIONS = [
-  "All Neighborhoods",
-  "Banjara Hills",
-  "Jubilee Hills",
-  "Madhapur",
-  "Old City",
-  "Gachibowli",
-  "Begumpet",
+  "All Cities in India",
+  "New Delhi",
+  "Mumbai",
+  "Bengaluru",
+  "Kolkata",
+  "Chennai",
+  "Hyderabad",
+  "Pune",
+  "Ahmedabad",
+  "Panaji (Goa)",
 ];
 
 type SortOption = "highest-rated" | "price-low" | "price-high" | "capacity-high" | "quietest";
@@ -53,7 +56,7 @@ function ExploreSpacesContent() {
 
   // Search and Location
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
-  const [selectedLocation, setSelectedLocation] = useState(searchParams.get("location") || "All Neighborhoods");
+  const [selectedLocation, setSelectedLocation] = useState(searchParams.get("location") || "All Cities in India");
   const [sortOption, setSortOption] = useState<SortOption>((searchParams.get("sort") as SortOption) || "highest-rated");
   const [viewMode, setViewMode] = useState<ViewMode>((searchParams.get("view") as ViewMode) || "grid");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -104,7 +107,7 @@ function ExploreSpacesContent() {
   // Handle Clear All Filters
   const handleClearAll = () => {
     setSearchQuery("");
-    setSelectedLocation("All Neighborhoods");
+    setSelectedLocation("All Cities in India");
     setFilters({
       categories: [],
       noiseLevels: [],
@@ -129,14 +132,25 @@ function ExploreSpacesContent() {
           s.neighborhood.toLowerCase().includes(q) ||
           s.address.toLowerCase().includes(q) ||
           s.city.toLowerCase().includes(q) ||
+          (s.state && s.state.toLowerCase().includes(q)) ||
           s.tagline.toLowerCase().includes(q) ||
           (s.description && s.description.toLowerCase().includes(q))
       );
     }
 
-    // 2. Location selection
-    if (selectedLocation && selectedLocation !== "All Neighborhoods") {
-      result = result.filter((s) => s.neighborhood.toLowerCase() === selectedLocation.toLowerCase());
+    // 2. Location selection (City or State in India)
+    if (
+      selectedLocation &&
+      selectedLocation !== "All Cities in India" &&
+      selectedLocation !== "All Neighborhoods"
+    ) {
+      const loc = selectedLocation.toLowerCase().replace(" (goa)", "");
+      result = result.filter(
+        (s) =>
+          s.city.toLowerCase().includes(loc) ||
+          s.neighborhood.toLowerCase().includes(loc) ||
+          (s.state && s.state.toLowerCase().includes(loc))
+      );
     }
 
     // 3. Category filter

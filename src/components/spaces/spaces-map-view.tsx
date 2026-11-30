@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Navigation, Star, ArrowRight, Volume2, Sparkles, X } from "lucide-react";
+import { MapPin, Navigation, Star, ArrowRight, Volume2, Sparkles, X, ExternalLink } from "lucide-react";
 import { StudySpace } from "@/types";
 import { Badge } from "@/components/ui/badge";
 
@@ -13,17 +13,26 @@ interface SpacesMapViewProps {
   onSelectSpace: (spaceId: string) => void;
 }
 
-// Visual pin positions relative to Hyderabad city map canvas (in %)
-const PIN_COORDINATE_MAP: Record<string, { top: string; left: string }> = {
-  "space-1": { top: "68%", left: "52%" }, // Old City (Afzal Gunj)
-  "space-2": { top: "45%", left: "38%" }, // Banjara Hills
-  "space-3": { top: "38%", left: "28%" }, // Jubilee Hills
-  "space-4": { top: "28%", left: "68%" }, // Madhapur / Hitech City
-  "space-5": { top: "40%", left: "54%" }, // Begumpet
-  "space-6": { top: "22%", left: "78%" }, // Gachibowli
-  "space-7": { top: "34%", left: "32%" }, // Jubilee Hills Roastery
-  "space-8": { top: "32%", left: "62%" }, // Madhapur Civic Center
-};
+// Calculate pin position on the stylized India map canvas based on real geographic coordinates
+function getPinPosition(space: StudySpace): { top: string; left: string } {
+  // India geographic bounding box:
+  // Latitude: ~8.0° N (South) to ~29.5° N (North)
+  // Longitude: ~72.0° E (West) to ~89.0° E (East)
+  const minLat = 8.0;
+  const maxLat = 29.5;
+  const minLng = 72.0;
+  const maxLng = 89.0;
+
+  const latRatio = Math.max(0, Math.min(1, (space.coordinates.lat - minLat) / (maxLat - minLat)));
+  const lngRatio = Math.max(0, Math.min(1, (space.coordinates.lng - minLng) / (maxLng - minLng)));
+
+  // Top (North = 15%, South = 85%)
+  const top = 85 - latRatio * 70;
+  // Left (West = 15%, East = 85%)
+  const left = 15 + lngRatio * 70;
+
+  return { top: `${top.toFixed(1)}%`, left: `${left.toFixed(1)}%` };
+}
 
 export function SpacesMapView({
   spaces,
@@ -43,30 +52,30 @@ export function SpacesMapView({
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#spaces-grid)" />
-          {/* Main Ring Road Curves */}
+          {/* Main Highway & Transit Curves across India */}
           <path
-            d="M 0 350 Q 250 200 500 280 T 1000 220"
+            d="M 150 150 Q 300 350 450 650 T 800 850"
             fill="none"
             stroke="#6C8B7F"
             strokeWidth="3.5"
             opacity="0.35"
           />
           <path
-            d="M 220 0 Q 320 300 420 700"
+            d="M 220 200 Q 420 380 620 600"
             fill="none"
             stroke="#C8A07E"
             strokeWidth="2.5"
             opacity="0.3"
           />
           <path
-            d="M 650 0 Q 580 280 820 600"
+            d="M 650 100 Q 580 400 350 750"
             fill="none"
             stroke="white"
             strokeWidth="1.5"
             opacity="0.18"
           />
-          {/* Outer Loop */}
-          <circle cx="50%" cy="50%" r="35%" fill="none" stroke="rgba(200,160,126,0.12)" strokeDasharray="6,6" strokeWidth="2" />
+          {/* Geographic Center Rings */}
+          <circle cx="50%" cy="45%" r="30%" fill="none" stroke="rgba(200,160,126,0.12)" strokeDasharray="6,6" strokeWidth="2" />
         </svg>
       </div>
 
@@ -74,19 +83,19 @@ export function SpacesMapView({
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/10 text-xs">
           <Navigation className="w-3.5 h-3.5 text-[#C8A07E]" />
-          <span className="text-white font-medium">Hyderabad Region</span>
-          <span className="text-[10px] text-[#746F66]">| {spaces.length} Visible Spots</span>
+          <span className="text-white font-medium">Pan-India Study Network</span>
+          <span className="text-[10px] text-[#746F66]">| {spaces.length} Real Locations</span>
         </div>
 
         <Badge variant="sage" className="bg-black/60 backdrop-blur-md text-[10px]">
-          Static Demonstration Map
+          Actual Indian Coordinates
         </Badge>
       </div>
 
       {/* Interactive Map Pins */}
       <div className="absolute inset-0 z-10 pointer-events-none">
         {spaces.map((space) => {
-          const coords = PIN_COORDINATE_MAP[space.id] || { top: "50%", left: "50%" };
+          const coords = getPinPosition(space);
           const isSelected = selectedSpaceId === space.id;
 
           return (
@@ -126,7 +135,7 @@ export function SpacesMapView({
                       : "opacity-0 group-hover:opacity-100 bg-black/85 text-white border border-white/10"
                   }`}
                 >
-                  {space.name}
+                  {space.name} ({space.city})
                 </div>
               </button>
             </div>
@@ -165,14 +174,22 @@ export function SpacesMapView({
                 <h4 className="font-bold text-sm text-white line-clamp-1">{activeSpace.name}</h4>
                 <p className="text-xs text-[#B8B3A8] flex items-center gap-1 mt-0.5">
                   <MapPin className="w-3 h-3 text-[#6C8B7F] shrink-0" />
-                  <span className="truncate">{activeSpace.address}, {activeSpace.neighborhood}</span>
+                  <span className="truncate">{activeSpace.address}, {activeSpace.city}{activeSpace.state ? `, ${activeSpace.state}` : ""}</span>
                 </p>
               </div>
 
               <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
-                <span className="text-[#B8B3A8] text-[11px]">
-                  ~{activeSpace.wifiSpeed} • {activeSpace.noiseLevel}
-                </span>
+                <a
+                  href={activeSpace.googleMapsUrl || `https://maps.google.com/?q=${activeSpace.coordinates.lat},${activeSpace.coordinates.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-[#C8A07E] font-medium hover:underline inline-flex items-center gap-1"
+                >
+                  <MapPin className="w-3 h-3 text-[#C8A07E]" />
+                  <span>Google Maps</span>
+                  <ExternalLink className="w-2.5 h-2.5 opacity-80" />
+                </a>
+
                 <Link
                   href={`/spaces/${activeSpace.id}`}
                   className="text-[#C8A07E] font-medium hover:underline flex items-center gap-1 text-xs cursor-pointer"

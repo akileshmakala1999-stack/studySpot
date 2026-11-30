@@ -124,7 +124,7 @@ export function CategoryGrid({ onCategorySelect, activeCategory }: CategoryGridP
                         : "bg-black/60 border-white/10 text-[#C8A07E]"
                     }`}
                   >
-                    {isSelected ? "Active Filter" : cat.countLabel}
+                    {isSelected ? "Active Filter • Places Below ↓" : cat.countLabel}
                   </span>
                   <div
                     className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all ${
